@@ -1,0 +1,35 @@
+services:
+  platform:
+    image: ${PLATFORM_IMAGE:-platform-server:0.5.0-m5-cloud1}
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:${PLATFORM_HOST_PORT:-8000}:8000"
+    environment:
+      EDGE_SERVER__HOST: 0.0.0.0
+      EDGE_SERVER__PORT: '8000'
+      EDGE_SERVER__TOKEN: ${EDGE_SERVER__TOKEN:?set EDGE_SERVER__TOKEN in .env}
+      EDGE_SERVER__PUBLIC_BASE_URL: ${EDGE_SERVER__PUBLIC_BASE_URL:-}
+      EDGE_DATA__DB_PATH: /app/data/edge_cluster.db
+      EDGE_DATA__MODELS_DIR: /app/data/models
+      EDGE_DATA__LOGS_DIR: /app/data/logs
+      EDGE_FILES__STAGING_DIR: /app/data/staging
+      EDGE_SECURITY__REMOTE_EXEC_ENABLED: 'false'
+      EDGE_WEB__SERVE_STATIC: 'true'
+      TZ: UTC
+    volumes:
+      - platform-data:/app/data
+    tmpfs:
+      - /tmp:mode=1777,size=1g
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: '5'
+volumes:
+  platform-data:
